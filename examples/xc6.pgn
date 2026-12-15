@@ -1,0 +1,6 @@
+[Event "Synthetic en passant example"]
+[SetUp "1"]
+[FEN "4k3/8/8/2pP4/8/8/8/4K3 w - c6 0 22"]
+[Result "*"]
+
+22. xc6 *

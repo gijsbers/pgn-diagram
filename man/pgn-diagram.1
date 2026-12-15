@@ -1,0 +1,133 @@
+.TH PGN-DIAGRAM 1 "December 2026" "pgn-diagram 0.5.1" "User Commands"
+.SH NAME
+pgn-diagram \- render chess positions from PGN or FEN
+.SH SYNOPSIS
+.B pgn-diagram
+.BI \-\-pgn " FILE"
+.RI [ OPTIONS ]
+.BI \-o " FILE"
+.br
+.B pgn-diagram
+.BI \-\-fen " FEN"
+.RI [ OPTIONS ]
+.BI \-o " FILE"
+.br
+.B pgn-diagram \-\-palette
+.SH DESCRIPTION
+.B pgn-diagram
+writes a PNG or SVG chess diagram. It reconstructs the main line of an orthodox
+chess game using legal SAN or LAN moves, including omitted pawn-origin captures
+such as xc6 when exactly one legal pawn capture matches. It does not modify the
+PGN input. No chess engine or installed chess font is required.
+.SH POSITION SELECTION
+.TP
+.BI \-\-game " N"
+One-based game index in the PGN file (default 1).
+.TP
+.BI \-\-at " POSITION"
+0, 0p, 0w and 0b all designate the initial position. Np denotes the position after
+N played half-moves; Nw and Nb designate the position after White's or Black's
+move number N. For a standard start, 15w equals 29p and 15b equals 30p.
+For a PGN with a FEN start, ply counting is relative to that start, whereas move
+numbers follow the FEN. The default is 0p.
+.SH INPUT
+.TP
+.BI \-\-pgn " FILE"
+Read the selected game from a PGN file, one record at a time (64 MiB per-record
+limit). Ignore recursive annotation variations for move selection. An illegal
+or ambiguous move before the requested position is an error. PGN FEN tags
+require all six fields and SetUp "1".
+.TP
+.BI \-\-fen " FEN"
+Accept one to six whitespace-separated FEN fields in normal order. Missing
+trailing fields default to White to move, no castling rights, no en passant
+target, halfmove clock 0, and fullmove number 1. No rights are inferred from
+piece placement. Quote the FEN in the shell. Supplied fields are validated;
+this is not a retrograde legality validator. Only zero-valued position selectors
+are accepted with direct FEN input.
+.SH OPTIONS
+.TP
+.BR \-o ", " \-\-output " FILE"
+Write PNG or SVG, determined by the filename extension.
+.TP
+.BI \-\-mark " none|arrow|line|squares"
+Mark the previous move with an arrow, line or two accented squares. Default:
+none. At the PGN initial position, no marker is drawn. Castling uses the king's
+squares; en passant uses the moving pawn's squares.
+.TP
+.BI \-\-last\-move " FROMTO"
+With direct FEN input only, specify the visual hint (e.g. d5c6). FEN alone does
+not determine the previous move. A requested marker requires this hint.
+.TP
+.B \-\-color
+Use the colour palette (default).
+.TP
+.B \-\-grayscale
+Convert custom colours to luminance-preserving gray and use achromatic output.
+PNG uses a native grayscale channel. The last palette option wins, regardless
+of the placement of the custom colour options.
+.TP
+.BI \-\-dark " COLOUR"
+Set dark squares. Accepts opaque CSS colour names (case-insensitive), #RGB or
+#RRGGBB hexadecimal values (the leading # may be omitted).
+.TP
+.BI \-\-light " COLOUR"
+Set light squares using the same syntax. Quote values beginning with #.
+.TP
+.BI \-\-border " COLOUR"
+Set the outer margin. Coordinate ink is automatically chosen as black or white
+for maximum contrast against the effective margin colour. Marked squares blend
+custom base colours with the appropriate accent colour.
+.TP
+.B \-\-palette
+List all 148 supported opaque CSS colour names and their hexadecimal sRGB
+values, one per line, and exit. No PGN, FEN or output file is required.
+.TP
+.BI \-\-size " N"
+Square image width and height in pixels, 128 to 2048 (default 800).
+.TP
+.B \-\-turn
+Draw an optional filled circle in the right margin. White to move is indicated by the
+light-square colour at bottom right; Black to move by the dark-square colour
+at top right. With \-\-flip the vertical locations swap to follow the players.
+The circle stays within the vertical extent of the playing area, just inside
+its upper or lower edge. The circle has no outline.
+The circle respects custom colours and
+grayscale. Choose a border colour different from both square colours if
+the indicator must be visible. The indicator is independent of the last-move marker and coordinate labels.
+A wider margin is retained when needed. The turn follows the position's
+active colour (White if omitted in direct FEN). Off by default.
+.TP
+.B \-\-flip
+Show Black at the bottom.
+.TP
+.B \-\-no\-coordinates
+Omit rank and file labels.
+.TP
+.B \-\-print\-fen
+Print the resulting complete FEN to standard output.
+.TP
+.B \-\-force
+Permit replacing an existing regular output file, but not the input PGN.
+.TP
+.BR \-h ", " \-? ", " \-\-help
+Print usage information and exit. Quote \-? in shells that expand wildcards.
+.TP
+.B \-\-version
+Print the version and exit.
+.SH EXAMPLES
+.nf
+pgn-diagram --palette
+pgn-diagram --pgn games.pgn --game 12 --at 15b -o board.svg
+pgn-diagram --fen '4k3/8/8/8/8/8/8/4K3' -o kings.png
+pgn-diagram --pgn games.pgn --at 6b --mark arrow \\
+  --dark steelblue --light '#f4e8cf' --border navy -o board.png
+.fi
+.SH EXIT STATUS
+0 on success; 1 on an input, option, move reconstruction or output error.
+.SH LIMITATIONS
+Standard chess only. PGN selection follows the main line. Partial FEN is
+accepted only as direct command-line input. The supplied last-move hint for
+FEN is not verified against a preceding position.
+.SH SEE ALSO
+Project documentation and examples in README.md.
