@@ -4,17 +4,16 @@ Generate a chess-position diagram from a game in a PGN file or a full or shorten
 
 ## Animate a game
 
-The companion program **pgn-animate 0.2.0** turns a whole game or a
-selected fragment into an animated WebP picture.
+The companion program **pgn-animate** turns a whole game or a
+selected fragment into an WebP animation:
 
 ```sh
 make pgn-animate
 ./pgn-animate examples/najdorf.pgn --from 2w --to 6b --turn -o opening.webp
 ```
 
-See [pgn-animate.md](pgn-animate.md) for examples, settings and installation.
 Use [webp-play](https://gijsbers.github.io/webp-play/) for manual playback on X11.
-Building or installing pgn-diagram alone still requires no WebP library.
+Building or installing pgn-diagram alone requires no WebP library.
 
 ## Build
 
@@ -74,11 +73,6 @@ GCC and Clang builds were tested on Linux. Other systems have not been tested. T
 
 For an ordinary start, `15w` = `29p` and `15b` = `30p`. For a PGN with `[SetUp "1"]` and a FEN, `p` is relative to that initial position, while `w` and `b` use the fullmove number and side-to-move in the FEN. Thus, in a game starting with Black to move at move 22, `22b` = `1p`, and `23w` = `2p`. Move-number tokens in the PGN are not the authority for position selection; the reconstructed position is.
 
-The program follows the moves of the game to reach the requested position,
-including castling, captures and promotion. Illegal or ambiguous moves before
-the selected position are rejected. A request past the end of the game is an
-error. There is no last move to mark at the starting position.
-
 ## FEN input
 
 ```sh
@@ -105,7 +99,7 @@ FEN does not in general record the previous move. Supply `--last-move FROMTO` (t
 - `--dark COLOUR`, `--light COLOUR`, `--border COLOUR`: independent square and outer-margin colours. Accept opaque CSS colour names (case-insensitive) and hexadecimal `#RGB` / `#RRGGBB` (optional leading `#`). Quote hex values in the shell. Coordinate ink automatically switches to black or white for maximum contrast against a custom margin. Marked squares blend custom square colours with the corresponding accent. In grayscale mode all custom colours are converted using sRGB relative luminance, regardless of option order.
 - `--palette`: list all 148 accepted opaque CSS colour names with their hexadecimal sRGB values, one per line; no input or output file is required. Names are case-insensitive. Hexadecimal colours are also accepted independently of this list.
 - `--size N`: square image dimensions, 128–2048 pixels (default 800). SVG retains scalable geometry; PNG uses 2× supersampling for antialiasing.
-- `--turn`: draw a small circle in the right margin for the side to move. With White at the bottom, the light-square colour marks White at bottom right and the dark-square colour marks Black at top right. With `--flip`, the vertical positions swap to follow the players' sides. The circle is entirely within the vertical extent of the playing area, just inside its upper or lower edge. It has no separate outline; custom colours and grayscale are respected. Choose a border colour different from both square colours to keep the indicator visible. Disabled by default. Works independently of the last-move marker and coordinate labels; a wider margin is retained if needed. The turn is taken from the reconstructed position or FEN (White if the active-colour field is omitted).
+- `--turn`: draw a small circle in the right margin for the side to move. With White at the bottom, the light-square colour marks White at bottom right and the dark-square colour marks Black at top right.
 - `--flip`: Black at the bottom, with coordinates and markings transformed accordingly.
 - `--no-coordinates`: suppress rank/file labels.
 - `--print-fen`: also write the reconstructed position's FEN to standard output.
@@ -125,24 +119,8 @@ The `examples/` folder contains an example game fragment and generated diagrams:
 ./pgn-diagram --pgn examples/najdorf.pgn --at 12p --mark squares --grayscale -o my-print.png
 ```
 
-## Implementation and provenance
-
-`src/chess.cpp`, `src/pgn.cpp`, and `include/pgn_eco/*.h` are copied **unchanged** from the user-supplied pgn-eco final review archive dated 30 November 2026:
-
-`pgn-eco-1.0.0-final-review-20261130.zip`
-
-SHA-256: `debfd049d7d3d00847cc5acfb5ee4736fa980b02b3f9957037c9755d67905956`
-
-The two command-line interfaces are in `src/main.cpp` and `src/animate.cpp`. The streaming game splitter and artwork/rendering code are shared in `src/graphics.cpp`. There is no ECO classification logic in the new CLI, and no dependency on an opening book. The imported PGN module still contains unused opening-search routines. The pgn-eco repository itself was not modified. The supplied archive does not contain a separate LICENSE file; confirm the applicable upstream license and notices before distributing this derivative publicly. No third-party font or piece-image assets are bundled. The opaque CSS colour table embeds standard sRGB values.
-
 ## Manual page and project website
 
 ```sh
 man ./man/pgn-diagram.1
 ```
-
-The `docs/` directory contains a self-contained English GitHub Pages website. Open `docs/index.html` locally or configure the repository to deploy Pages from `/docs`. See `docs/DEPLOYMENT.md`. The documentation website is not a browser-based diagram generator.
-
-## Validation
-
-See `VALIDATION.md` for historical pgn-diagram tests and `ANIMATION-VALIDATION.md` for this combined source revision.
