@@ -77,7 +77,7 @@ with tempfile.TemporaryDirectory() as td:
     for arg in ['--help','-h','-?','--version']:
         count+=1
         c=subprocess.run([str(exe),arg],capture_output=True,text=True)
-        assert c.returncode==0 and 'pgn-diagram 0.5.1' in c.stdout
+        assert c.returncode==0 and 'pgn-diagram 0.5.3' in c.stdout
         if arg!='--version': assert '--dark' in c.stdout and '--version' in c.stdout and '--palette' in c.stdout and '--turn' in c.stdout
     # Trailing FEN fields default to w - - 0 1, but supplied fields are strict.
     fen='4k3/8/2P5/8/8/8/8/4K3 b - - 12 22'

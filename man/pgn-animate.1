@@ -1,0 +1,133 @@
+.TH PGN-ANIMATE 1 "December 2026" "pgn-animate 0.2.0" "User Commands"
+.SH NAME
+pgn-animate \- turn a chess game into a moving picture
+.SH SYNOPSIS
+.B pgn-animate
+.BI \-\-pgn " FILE"
+.RI [ OPTIONS ]
+.BI \-o " FILE.webp"
+.br
+.B pgn-animate
+.I FILE
+.RI [ OPTIONS ]
+.BI \-o " FILE.webp"
+.SH DESCRIPTION
+.B pgn-animate
+creates a moving picture of a chess game or a selected part of a game.
+Use it to share a beautiful combination, illustrate an opening or show
+how a game developed. Choose the board colours, the speed of play and
+whether the pieces move smoothly.
+.SH CHOOSING THE GAME
+.TP
+.BI \-\-pgn " FILE"
+Read a game from a PGN file. You may also give the filename directly.
+.TP
+.BI \-\-game " N"
+Choose game number N in the file (default 1).
+.TP
+.BI \-\-from " POSITION"
+Start from this position. Use 0 for the starting position (default),
+15w for the position after White's 15th move, 15b after Black's 15th move,
+or 30p after 30 half-moves.
+.TP
+.BI \-\-to " POSITION"
+End at this position, using the same notation. If omitted, play to the
+end of the game.
+.SH PLAYBACK
+All times are in milliseconds; 1000 milliseconds equals one second.
+.TP
+.BI \-\-delay " MS"
+Pause after each move (default 1000).
+.TP
+.BI \-\-first\-delay " MS"
+Pause at the first position (default 1000).
+.TP
+.BI \-\-last\-delay " MS"
+Pause at the final position (default 1000).
+.TP
+.BI \-\-move\-duration " MS"
+Time spent moving a piece (default 250). Use 0 for instant moves.
+.TP
+.BI \-\-fps " N"
+Target rate for movement images per second (1 to 60, default 25).
+Short moves use fewer images; each move has at most 11 images,
+including its final position.
+.TP
+.BI \-\-loop " N"
+Number of times to play (0 to 65535). Use 0 to repeat forever (default)
+or 1 to play once.
+.SH APPEARANCE
+.TP
+.BI \-\-mark " none|arrow|line|squares"
+Show the last move with an arrow, a line or highlighted squares.
+The default is none.
+.TP
+.B \-\-turn
+Show whose turn it is with a small circle to the right of the board.
+.TP
+.B \-\-flip
+Show Black at the bottom.
+.TP
+.B \-\-no\-coordinates
+Hide the letters and numbers around the board.
+.TP
+.B \-\-color
+Use colours (default).
+.TP
+.B \-\-grayscale
+Use shades of gray.
+.TP
+.BI \-\-dark " COLOUR"
+Set the colour of the dark squares.
+.TP
+.BI \-\-light " COLOUR"
+Set the colour of the light squares.
+.TP
+.BI \-\-border " COLOUR"
+Set the colour around the board.
+.TP
+.B \-\-palette
+List available colour names. Colour codes such as '#f4e8cf' work too.
+.TP
+.BI \-\-size " N"
+Set the width and height in pixels (128 to 2048, default 800).
+.SH OTHER OPTIONS
+.TP
+.BR \-o ", " \-\-output " FILE"
+Save the animation as a .webp file.
+.TP
+.B \-\-force
+Replace an existing output file.
+.TP
+.BR \-h ", " \-? ", " \-\-help
+Show a summary of the options.
+.TP
+.B \-\-version
+Show the program version.
+.SH EXAMPLES
+Animate a whole game:
+.PP
+.nf
+pgn-animate game.pgn -o game.webp
+.fi
+.PP
+Show a fragment once, with longer pauses between moves:
+.PP
+.nf
+pgn-animate game.pgn --from 15w --to 20b \\
+  --delay 1500 --loop 1 --mark squares -o combination.webp
+.fi
+.PP
+Show positions without moving the pieces smoothly:
+.PP
+.nf
+pgn-animate game.pgn --to 10b --move-duration 0 \\
+  --grayscale --turn -o opening.webp
+.fi
+.SH SEE ALSO
+.BR pgn-diagram (1),
+.BR webp-play (1)
+.br
+https://gijsbers.github.io/pgn-diagram/
+.br
+https://gijsbers.github.io/webp-play/

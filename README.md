@@ -1,6 +1,20 @@
-# pgn-diagram
+# pgn-diagram 0.5.3
 
 Generate a chess-position diagram from a game in a PGN file or a full or shortened FEN. A standalone C++98 command-line utility, designed to reuse the existing pgn-eco / Gambitree chess and PGN code rather than reinvent legal-move resolution.
+
+## Animate a game
+
+The companion program **pgn-animate 0.2.0** turns a whole game or a
+selected fragment into an animated WebP picture.
+
+```sh
+make pgn-animate
+./pgn-animate examples/najdorf.pgn --from 2w --to 6b --turn -o opening.webp
+```
+
+See [pgn-animate.md](pgn-animate.md) for examples, settings and installation.
+Use [webp-play](https://gijsbers.github.io/webp-play/) for manual playback on X11.
+Building or installing pgn-diagram alone still requires no WebP library.
 
 ## Build
 
@@ -11,7 +25,7 @@ sudo apt install g++ make libpng-dev
 make
 ```
 
-The runtime renderer is C++98 with libpng 1.6 (simplified API) and POSIX threads; no engine, external font, browser, Python runtime, or external image-conversion executable is required. Python 3 is used only for the regression tests:
+The runtime renderer is C++98 with libpng 1.6 (simplified API); no engine, external font, browser, Python runtime, or external image-conversion executable is required. Python 3 is used only for the regression tests:
 
 ```sh
 make test
@@ -60,7 +74,10 @@ GCC and Clang builds were tested on Linux. Other systems have not been tested. T
 
 For an ordinary start, `15w` = `29p` and `15b` = `30p`. For a PGN with `[SetUp "1"]` and a FEN, `p` is relative to that initial position, while `w` and `b` use the fullmove number and side-to-move in the FEN. Thus, in a game starting with Black to move at move 22, `22b` = `1p`, and `23w` = `2p`. Move-number tokens in the PGN are not the authority for position selection; the reconstructed position is.
 
-The inherited chess parser accepts standard SAN, legal LAN (e.g. `Ng1-f3`, `e2e4`, `e4xd5`), and omitted pawn-origin captures such as `xc6` when exactly one legal pawn capture matches, including en passant. It never guesses an ambiguous capture. Castling, en passant and promotion use actual legal move reconstruction. This version supports orthodox chess only. Null moves and invalid moves before the requested position are errors. Moves after the requested position need not be chess-legally validated, though the record structure is inspected. A request past the available main line fails. The starting position itself has no last move; a requested marker is then omitted.
+The program follows the moves of the game to reach the requested position,
+including castling, captures and promotion. Illegal or ambiguous moves before
+the selected position are rejected. A request past the end of the game is an
+error. There is no last move to mark at the starting position.
 
 ## FEN input
 
@@ -101,19 +118,22 @@ The input is opened read-only. Errors are written to stderr with nonzero exit st
 
 To discover supported colour names, run `pgn-diagram --palette` (or `./pgn-diagram --palette` before installation).
 
-The `examples/` folder contains two synthetic PGNs and generated diagrams:
+The `examples/` folder contains an example game fragment and generated diagrams:
 
 ```sh
 ./pgn-diagram --pgn examples/najdorf.pgn --at 6b --mark arrow --turn -o my-najdorf.png
 ./pgn-diagram --pgn examples/najdorf.pgn --at 12p --mark squares --grayscale -o my-print.png
-./pgn-diagram --pgn examples/xc6.pgn --at 22w --mark line --grayscale -o my-ep.png
 ```
 
 ## Implementation and provenance
 
-`src/chess.cpp`, `src/pgn.cpp`, and `include/pgn_eco/*.h` are copied **unchanged** from the user-supplied pgn-eco final review archive dated 30 November 2026.
+`src/chess.cpp`, `src/pgn.cpp`, and `include/pgn_eco/*.h` are copied **unchanged** from the user-supplied pgn-eco final review archive dated 30 November 2026:
 
-The standalone CLI, streaming game splitter and artwork/rendering code are new in `src/main.cpp`. There is no ECO classification logic in the new CLI, and no dependency on an opening book. The imported PGN module still contains unused opening-search routines. The pgn-eco repository itself was not modified. No third-party font or piece-image assets are bundled. The opaque CSS colour table embeds standard sRGB values.
+`pgn-eco-1.0.0-final-review-20261130.zip`
+
+SHA-256: `debfd049d7d3d00847cc5acfb5ee4736fa980b02b3f9957037c9755d67905956`
+
+The two command-line interfaces are in `src/main.cpp` and `src/animate.cpp`. The streaming game splitter and artwork/rendering code are shared in `src/graphics.cpp`. There is no ECO classification logic in the new CLI, and no dependency on an opening book. The imported PGN module still contains unused opening-search routines. The pgn-eco repository itself was not modified. The supplied archive does not contain a separate LICENSE file; confirm the applicable upstream license and notices before distributing this derivative publicly. No third-party font or piece-image assets are bundled. The opaque CSS colour table embeds standard sRGB values.
 
 ## Manual page and project website
 
@@ -121,3 +141,8 @@ The standalone CLI, streaming game splitter and artwork/rendering code are new i
 man ./man/pgn-diagram.1
 ```
 
+The `docs/` directory contains a self-contained English GitHub Pages website. Open `docs/index.html` locally or configure the repository to deploy Pages from `/docs`. See `docs/DEPLOYMENT.md`. The documentation website is not a browser-based diagram generator.
+
+## Validation
+
+See `VALIDATION.md` for historical pgn-diagram tests and `ANIMATION-VALIDATION.md` for this combined source revision.

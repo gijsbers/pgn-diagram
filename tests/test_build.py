@@ -50,7 +50,7 @@ with tempfile.TemporaryDirectory() as td:
     unchanged()
     source = work / 'src/main.cpp'
     original = source.read_bytes()
-    changed, n = re.subn(rb'VERSION="[^"]+"', b'VERSION="0.0.0-test"', original)
+    changed, n = re.subn(rb'VERSION\s*=\s*"[^"]+"', b'VERSION = "0.0.0-test"', original)
     assert n == 1 and changed != original
     before = age_executable()
     source.write_bytes(changed)
